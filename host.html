@@ -39,6 +39,9 @@
   .tips .hl { font-size: 46px; font-weight: 900; line-height: 1.25; }
   .tips ul { list-style: none; padding: 0; margin: 10px 0 0; }
   .tips li { font-size: 24px; font-weight: 800; line-height: 1.55; margin-top: 4px; padding-left: 30px; position: relative; }
+  .tips li { color: var(--soft); }
+  .lobbytips .hl { font-size: 34px; white-space: nowrap; }
+  .lobbytips li { font-size: 20px; white-space: nowrap; }
   .tips li:before { content: '★'; position: absolute; left: 0; color: var(--coral); }
   .tips .mx { display: inline-block; background: var(--lemon); border: 3px solid var(--line); border-radius: 14px; padding: 2px 14px; font-family: 'Fredoka'; font-size: 34px; margin-left: 10px; vertical-align: middle; }
   .tpair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -281,8 +284,9 @@ function render() {
       '<div class="card stage" id="stage">' +
         '<span class="ph-kicker">' + info.k + '</span>' +
         (ph === 'lobby'
-          ? '<div class="tips"><div class="hl" style="white-space:nowrap">' + info.t + '</div><div class="tipsrow" style="margin-top:12px;align-items:center">' +
-            '<ul style="flex:1;margin:0">' + info.pts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+          ? '<div class="tips lobbytips"><div class="tipsrow" style="align-items:center"><div style="flex:1;min-width:0">' +
+            '<div class="hl">' + info.t + '</div>' +
+            '<ul>' + info.pts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
             '<div class="qrbig">手機掃我加入<div id="qr2"></div><div style="font-size:15px;margin-top:4px">房號 <span class="fred" style="font-size:22px">' + st.code + '</span></div></div></div></div>'
           : '<div class="tips"><div class="hl">' + info.t + (info.mult ? '<span class="mx">押對 ×' + info.mult + '</span>' : '') + '</div>' +
             '<ul>' + info.pts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>') +
@@ -657,6 +661,27 @@ document.addEventListener('keydown', function (ev) {
 });
 
 renderStart();
+
+/* 投影縮放：整個畫面依視窗大小等比例縮放，一頁放得下 */
+(function () {
+  var BASE_W = 1440, BASE_H = 860, MIN_Z = 0.5, busy = false;
+  function fit() {
+    if (busy) return; busy = true;
+    var de = document.documentElement;
+    de.style.zoom = 1;
+    var needH = Math.max(BASE_H, document.body.scrollHeight);
+    var z = Math.min(innerWidth / BASE_W, innerHeight / needH);
+    z = Math.max(MIN_Z, Math.min(z, 1.5));
+    de.style.zoom = z;
+    setTimeout(function () { busy = false; }, 0);
+  }
+  var t = null;
+  function later() { clearTimeout(t); t = setTimeout(fit, 60); }
+  window.addEventListener('resize', later);
+  new MutationObserver(later).observe(document.getElementById('root'), { childList: true });
+  window.addEventListener('load', fit);
+  fit();
+})();
 </script>
 </body>
 </html>
