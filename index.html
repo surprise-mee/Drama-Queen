@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>戲精押注所｜玩家</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261211b">
 <style>
   body { min-height: 100vh; }
   #app { max-width: 480px; margin: 0 auto; padding: 16px 14px 90px; }
@@ -87,8 +87,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="engine.js"></script>
-<script src="shared.js"></script>
+<script src="engine.js?v=20261211b"></script>
+<script src="shared.js?v=20261211b"></script>
 <script>
 var S = {
   token: deviceToken(),
@@ -130,7 +130,7 @@ function renderJoin(errMsg) {
     ['aud', '🙋', '觀眾', '跟組員一起看']
   ];
   app.innerHTML =
-    '<div class="hero"><img src="img/logo.png" alt="戲精押注所" class="hero-logo"><div class="sub">越早押對，賺越多！</div></div>' +
+    '<div class="hero"><img src="img/logo.png?v=20261211b" alt="戲精押注所" class="hero-logo"><div class="sub">越早押對，賺越多！</div></div>' +
     '<div class="card pop">' +
       '<label class="lbl">房號</label>' +
       '<input class="inp num" id="room" inputmode="numeric" maxlength="4" placeholder="4 位數字" value="' + esc(f.room) + '">' +
@@ -393,7 +393,7 @@ function render() {
   var st = S.st, role = S.session.role, ph = st.phase, r = st.round;
   bar.classList.add('hide');
   var roleName = role === 'bet' ? '下注手機' : role === 'perf' ? '表演者' : '觀眾';
-  app.innerHTML = '<div class="top"><img src="img/logo.png" alt="戲精押注所" style="height:42px"><div class="grow"></div>' +
+  app.innerHTML = '<div class="top"><img src="img/logo.png?v=20261211b" alt="戲精押注所" style="height:42px"><div class="grow"></div>' +
     '<button class="btn white sm" id="leaveBtn">離開</button>' +
     '<div style="flex-basis:100%;display:flex;gap:6px"><span class="chip">房號 <b class="fred">' + st.code + '</b></span>' +
     '<span class="chip">' + (S.session.group ? S.session.group + ' 組・' : '') + roleName + '</span></div></div>';

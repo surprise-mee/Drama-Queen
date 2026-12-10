@@ -102,21 +102,31 @@ var XJ = (function () {
     if (GROUPS.indexOf(g) < 0) throw err('請選擇組別');
     if (!token) throw err('缺少裝置代碼');
     var pin = String(p.pin || '').trim();
-    if (role === 'aud') {
+    var key = role === 'perf' ? 'perf' : role === 'bet' ? 'bet' : role === 'aud' ? 'aud' : null;
+    if (!key) throw err('請選擇身分');
+    var slot = st.slots[g];
+    if (key === 'aud') {
+      if (!slot.pin) throw err(g + ' 組的下注手機還沒加入、還沒設密碼，請等一下再試');
+      if (pin !== slot.pin) throw err('密碼不對，請問你們組的下注手機');
+    } else {
+      if (slot[key] && slot[key] !== token) {
+        throw err(g + ' 組的' + (key === 'perf' ? '表演者' : '下注手機') + '已經有人了；如果是換手機，請主持人重設這個位置');
+      }
+      if (key === 'bet' && !/^\d{4}$/.test(pin)) throw err('請幫你們組設一個 4 位數密碼');
+    }
+    // 一支手機只能有一個身分：先清掉這支手機原本的位置
+    GROUPS.forEach(function (x) {
+      var s = st.slots[x];
+      if (s.perf === token && !(x === g && key === 'perf')) s.perf = null;
+      if (s.bet === token && !(x === g && key === 'bet')) { s.bet = null; s.name = ''; s.draft = []; }
+    });
+    if (st.auds && key !== 'aud') delete st.auds[token];
+    if (key === 'aud') {
       if (!st.auds) st.auds = {};
-      if (!st.slots[g].pin) throw err(g + ' 組的下注手機還沒加入、還沒設密碼，請等一下再試');
-      if (pin !== st.slots[g].pin) throw err('密碼不對，請問你們組的下注手機');
       st.auds[token] = g;
       return;
     }
-    var key = role === 'perf' ? 'perf' : role === 'bet' ? 'bet' : null;
-    if (!key) throw err('請選擇身分');
-    var slot = st.slots[g];
-    if (slot[key] && slot[key] !== token) {
-      throw err(g + ' 組的' + (key === 'perf' ? '表演者' : '下注手機') + '已經有人了；如果是換手機，請主持人重設這個位置');
-    }
     if (key === 'bet') {
-      if (!/^\d{4}$/.test(pin)) throw err('請幫你們組設一個 4 位數密碼');
       if (slot.pin && slot.pin !== pin) removeAuds(st, g);
       slot.pin = pin;
       if (p.name) slot.name = String(p.name).slice(0, 12);

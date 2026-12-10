@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>戲精押注所｜主持人</title>
-<link rel="stylesheet" href="style.css">
-<script src="qrcode.min.js"></script>
+<link rel="stylesheet" href="style.css?v=20261211b">
+<script src="qrcode.min.js?v=20261211b"></script>
 <style>
   body { min-height: 100vh; overflow-x: hidden; }
   header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; }
@@ -160,9 +160,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="engine.js"></script>
-<script src="shared.js"></script>
-<script src="sound.js"></script>
+<script src="engine.js?v=20261211b"></script>
+<script src="shared.js?v=20261211b"></script>
+<script src="sound.js?v=20261211b"></script>
 <script>
 var H = {
   host: JSON.parse(store.get('xj_host') || 'null'),
@@ -199,7 +199,7 @@ var INFO = {
 
 /* ---------- 開始畫面 ---------- */
 function renderStart() {
-  root.innerHTML = '<div class="card start pop"><img src="img/logo.png" alt="戲精押注所" class="wobble" style="width:440px;max-width:80%;display:block;margin:0 auto">' +
+  root.innerHTML = '<div class="card start pop"><img src="img/logo.png?v=20261211b" alt="戲精押注所" class="wobble" style="width:440px;max-width:80%;display:block;margin:0 auto">' +
     '<p class="muted" style="font-weight:700;font-size:18px">主持人控制台・建議用電腦開啟並投影</p><div style="height:16px"></div>' +
     '<div class="row" style="justify-content:center">' +
     '<button class="btn coral big" id="newRoom">開新房間</button>' +
@@ -269,7 +269,7 @@ function render() {
   var joinUrl = base + CONFIG.PLAYER_PAGE + '?room=' + st.code;
 
   root.innerHTML =
-    '<header><img src="img/logo.png" alt="戲精押注所" style="height:52px">' +
+    '<header><img src="img/logo.png?v=20261211b" alt="戲精押注所" style="height:52px">' +
     '<span class="chip room">房號 <b>' + st.code + '</b></span><div class="grow"></div>' +
     '<button class="btn white sm" id="rulesBtn">📖 遊戲規則</button>' +
     '<button class="btn ' + (Snd.isBgmOn() ? 'mint' : 'white') + ' sm" id="bgmBtn">' + (Snd.isBgmOn() ? '🎵 音樂開' : '🔇 音樂關') + '</button>' +
