@@ -184,6 +184,7 @@ function leave() {
   ask('確定要離開嗎？', '離開').then(function (ok) { if (ok) doLeave(); });
 }
 function doLeave() {
+  if (S.session) api('leave', params({})).catch(function () {});
   S.session = null; saveSession(); S.st = null;
   clearInterval(S.pollTimer); renderJoin();
 }

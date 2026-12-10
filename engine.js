@@ -124,6 +124,17 @@ var XJ = (function () {
     slot[key] = token;
   }
 
+  // 手機按「離開」：把位置空出來，主持人畫面會跟著更新
+  function leave(st, p) {
+    var g = p.group, t = p.token, ch = false;
+    if (GROUPS.indexOf(g) < 0 || !t) return false;
+    var s = st.slots[g];
+    if (s.perf === t) { s.perf = null; ch = true; }
+    if (s.bet === t) { s.bet = null; s.name = ''; s.draft = []; ch = true; }
+    if (st.auds && st.auds[t] === g) { delete st.auds[t]; ch = true; }
+    return ch;
+  }
+
   function placeBets(st, p) {
     var r = roundOf(st.phase);
     if (st.phase.indexOf('bet') !== 0) throw err('現在不是下注時間');
@@ -341,6 +352,7 @@ var XJ = (function () {
     var changed = true;
     if (a === 'state') changed = false;
     else if (a === 'join') join(st, p);
+    else if (a === 'leave') changed = leave(st, p);
     else if (a === 'draft') changed = saveDraft(st, p);
     else if (a === 'bet') placeBets(st, p);
     else if (a === 'vote') vote(st, p);
