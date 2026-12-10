@@ -662,26 +662,6 @@ document.addEventListener('keydown', function (ev) {
 
 renderStart();
 
-/* 投影縮放：整個畫面依視窗大小等比例縮放，一頁放得下 */
-(function () {
-  var BASE_W = 1440, BASE_H = 860, MIN_Z = 0.5, busy = false;
-  function fit() {
-    if (busy) return; busy = true;
-    var de = document.documentElement;
-    de.style.zoom = 1;
-    var needH = Math.max(BASE_H, document.body.scrollHeight);
-    var z = Math.min(innerWidth / BASE_W, innerHeight / needH);
-    z = Math.max(MIN_Z, Math.min(z, 1.5));
-    de.style.zoom = z;
-    setTimeout(function () { busy = false; }, 0);
-  }
-  var t = null;
-  function later() { clearTimeout(t); t = setTimeout(fit, 60); }
-  window.addEventListener('resize', later);
-  new MutationObserver(later).observe(document.getElementById('root'), { childList: true });
-  window.addEventListener('load', fit);
-  fit();
-})();
 </script>
 </body>
 </html>
