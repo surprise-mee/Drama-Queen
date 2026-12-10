@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>戲精押注所・試玩台</title>
+<meta name="claude:search" content="戲精押注所的試玩台：左邊是主持人投影畫面，右邊是可切換的模擬玩家手機。一個人就能測試表演、分組下注、攤牌與結算的完整流程。可愛的粉彩遊戲風格，類似派對猜謎與押注遊戲。">
+<link rel="stylesheet" href="../style.css">
+<style>
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  body { min-height: 100vh; overflow-x: hidden; }
+  .lab-top { display: flex; align-items: center; gap: 12px; padding: 12px 18px; flex-wrap: wrap; }
+  .lab-top .logo { font-size: 22px; font-weight: 900; }
+  .lab-top .logo span { background: var(--lemon); border: 3px solid var(--line); border-radius: 10px; padding: 0 6px; margin-right: 4px; display: inline-block; transform: rotate(-4deg); }
+  .tip { font-size: 14px; font-weight: 700; color: var(--soft); }
+  .lab { display: grid; grid-template-columns: minmax(0,1fr) var(--pw, 410px); gap: 14px; padding: 0 14px 14px; align-items: start; }
+  .hostwrap { border: 3px solid var(--line); border-radius: 18px; overflow: clip; background: var(--bg); box-shadow: var(--shadow); position: relative; }
+  .hostwrap iframe { width: 1440px; height: 900px; border: 0; transform-origin: 0 0; display: block; }
+  .label { font-weight: 900; font-size: 13px; margin: 0 0 6px 4px; }
+  .tabs { display: grid; grid-template-columns: 22px repeat(4, 1fr); gap: 4px; margin-bottom: 8px; align-items: center; }
+  .tabs .gl { font-family: 'Fredoka'; font-weight: 700; font-size: 15px; text-align: center; border: 2.5px solid var(--line); border-radius: 8px; line-height: 20px; }
+  .tab { border: 2.5px solid var(--line); border-radius: 9px; background: #fff; font-weight: 900; font-size: 12px; padding: 3px 0; cursor: pointer; text-align: center; box-shadow: 0 3px 0 var(--line); white-space: nowrap; }
+  .tab.on { background: var(--sky); transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+  .phonebox { position: relative; overflow: hidden; }
+  .phone { width: 404px; height: 820px; transform-origin: 0 0; position: absolute; top: 0; left: 0; border: 4px solid var(--line); border-radius: 44px; background: #2E2A3B; padding: 12px; }
+  .phone::before { content: ''; position: absolute; top: 14px; left: 50%; width: 90px; height: 18px; margin-left: -45px; background: #2E2A3B; border-radius: 0 0 12px 12px; z-index: 2; }
+  .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 32px; background: var(--bg); display: none; }
+  .phone iframe.on { display: block; }
+</style>
+</head>
+<body>
+<div class="lab-top">
+  <div class="logo"><img src="../img/logo.png" alt="戲精押注所" style="height:46px;vertical-align:middle"> 試玩台</div>
+  <a class="btn white sm" href="../host.html" style="text-decoration:none">← 回正式版</a>
+  <span class="tip">① 主持人畫面按「開新房間」　② 右邊切換手機，選身分和組別加入　③ 每組 4 支：注＝下注手機（設密碼）、演＝表演者、觀＝觀眾（輸入同組密碼）</span>
+  <div class="grow"></div>
+  <button class="btn white sm" id="resetLab">↺ 全部重來</button>
+</div>
+<div class="lab">
+  <div>
+    <div class="label">🖥 主持人電腦（投影畫面）</div>
+    <div class="hostwrap" id="hostwrap"><iframe id="hostFrame" src="../host.html?mock=1" title="主持人畫面"></iframe></div>
+  </div>
+  <div>
+    <div class="label">📱 模擬手機（已幫你選好組別和身分）</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="phonebox" id="phonebox"><div class="phone" id="phone"></div></div>
+  </div>
+</div>
+<script>
+window.__XJ_STORE = window.__XJ_STORE || {};
+var G = ['A', 'B', 'C', 'D', 'E'], GC = { A: '#FF8A7A', B: '#7EC8F5', C: '#7FD8B0', D: '#FFD966', E: '#C7A7F2' };
+var KINDS = [['bet', '注'], ['perf', '演'], ['aud', '觀1'], ['aud', '觀2']];
+var PH = [];
+G.forEach(function (g) { KINDS.forEach(function (k, j) { PH.push({ g: g, role: k[0], label: k[1], dev: g + j }); }); });
+var N = PH.length, current = 0, lastRoom = null;
+var tabs = document.getElementById('tabs'), phone = document.getElementById('phone');
+
+function phoneSrc(i, room) { var x = PH[i]; return '../index.html?mock=1&dev=' + x.dev + '&role=' + x.role + '&group=' + x.g + (room ? '&room=' + room : ''); }
+
+for (var i = 0; i < N; i++) {
+  if (i % 4 === 0) {
+    var gl = document.createElement('div'); gl.className = 'gl'; gl.textContent = PH[i].g; gl.style.background = GC[PH[i].g]; tabs.appendChild(gl);
+  }
+  var t = document.createElement('div');
+  t.className = 'tab' + (i === 0 ? ' on' : '');
+  t.textContent = PH[i].label;
+  t.title = PH[i].g + ' 組 ' + ({ bet: '下注手機', perf: '表演者', aud: '觀眾' })[PH[i].role];
+  t.dataset.i = i;
+  t.onclick = function () { select(Number(this.dataset.i)); };
+  tabs.appendChild(t);
+  var f = document.createElement('iframe');
+  f.src = phoneSrc(i);
+  f.title = t.title;
+  if (i === 0) f.className = 'on';
+  phone.appendChild(f);
+}
+function select(i) {
+  current = i;
+  tabs.querySelectorAll('.tab').forEach(function (t, k) { t.classList.toggle('on', k === i); });
+  phone.querySelectorAll('iframe').forEach(function (f, k) { f.classList.toggle('on', k === i); });
+}
+
+// 主持人畫面依寬度縮放
+var wrap = document.getElementById('hostwrap'), hf = document.getElementById('hostFrame');
+var pbox = document.getElementById('phonebox');
+function fit() {
+  // 手機欄寬：畫面寬的 30%，介於 230–410px，主持人畫面和手機永遠並排
+  var pw = Math.max(230, Math.min(410, Math.round(window.innerWidth * 0.3)));
+  document.documentElement.style.setProperty('--pw', pw + 'px');
+  var ps = pw / 412;
+  phone.style.transform = 'scale(' + ps + ')';
+  pbox.style.height = Math.ceil(828 * ps) + 'px';
+  var s = wrap.clientWidth / 1440;
+  hf.style.transform = 'scale(' + s + ')';
+  wrap.style.height = (900 * s) + 'px';
+}
+window.addEventListener('resize', fit); fit();
+
+// 主持人開新房間時，自動把房號帶進每支手機
+setInterval(function () {
+  var rooms = Object.keys(window.__XJ_STORE).filter(function (k) { return k.indexOf('xj_room_') === 0; });
+  if (!rooms.length) return;
+  var newest = rooms.map(function (k) { return JSON.parse(window.__XJ_STORE[k]); })
+    .sort(function (a, b) { return b.created - a.created; })[0];
+  if (newest.code !== lastRoom) {
+    lastRoom = newest.code;
+    phone.querySelectorAll('iframe').forEach(function (f, k) { f.src = phoneSrc(k, newest.code); });
+  }
+}, 800);
+
+document.getElementById('resetLab').onclick = function () {
+  window.__XJ_STORE = {};
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('xj_') === 0) localStorage.removeItem(k); }); } catch (e) {}
+  lastRoom = null;
+  hf.src = "../host.html?mock=1";
+  phone.querySelectorAll('iframe').forEach(function (f, k) { f.src = phoneSrc(k); });
+};
+</script>
+</body>
+</html>

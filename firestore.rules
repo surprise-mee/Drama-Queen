@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 每個房間一份文件：rooms/四位數房號
+    match /rooms/{code} {
+      allow read: if code.matches('[0-9]{4}');
+      allow create, update: if code.matches('[0-9]{4}')
+        && request.resource.data.keys().hasOnly(['s', 't'])
+        && request.resource.data.s is string
+        && request.resource.data.s.size() < 300000;
+      allow delete: if false;
+    }
+  }
+}
