@@ -1,4 +1,4 @@
-/* 戲精押注所 — 主持人音效（Web Audio 即時合成；緊張倒數的心跳用 heartbeat.mp3） */
+/* SEL猜心演究室 — 主持人音效（Web Audio 即時合成；緊張倒數的心跳用 heartbeat.mp3） */
 var Snd = (function () {
   var ctx = null, master, bgmGain, sfxGain, noiseBuf;
   var bgmOn = false, bgmTimer = null, step = 0, nextTime = 0;

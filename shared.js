@@ -1,4 +1,4 @@
-/* 戲精押注所 — 共用設定與連線 */
+/* SEL猜心演究室 — 共用設定與連線 */
 
 /* ★ Firebase 設定（Firestore 資料庫）。網址加 ?mock=1，或在試玩台裡開，就改用本機測試模式 */
 var FIREBASE_CONFIG = {
@@ -27,7 +27,7 @@ var store = {
 var DEV = new URLSearchParams(location.search).get('dev') || '';
 var SESSION_KEY = 'xj_session' + (DEV ? '_' + DEV : '');
 
-var GAME_NAME = '戲精押注所';
+var GAME_NAME = 'SEL猜心演究室';
 var GROUPS = ['A', 'B', 'C', 'D', 'E'];
 var GROUP_COLOR = { A: '#FF8A7A', B: '#6EC1FF', C: '#5ED3A8', D: '#FFCF4D', E: '#B39CFF' };
 var CARD_LABEL = ['', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
@@ -170,7 +170,7 @@ function ask(msg, okText) {
 }
 
 var ICON_MAP = { '🎪': 'joined', '👀': 'watching', '🤫': 'shh', '🥁': 'drum', '🃏': 'cardback', '🔒': 'lock', '🏆': 'trophy', '🥇': 'gold', '🥈': 'silver', '🥉': 'bronze', '🎤': 'mic', '🎭': 'performer', '🎲': 'bettor', '🙋': 'audience', '💰': 'bonus', '🪙': 'chip' };
-// 把表情符號換成戲精押注所的圖示（img/icons/*.png）；沒有對應的就原樣顯示
+// 把表情符號換成SEL猜心演究室的圖示（img/icons/*.png）；沒有對應的就原樣顯示
 function ico(e, size) {
   var n = ICON_MAP[e];
   if (!n) return e;
