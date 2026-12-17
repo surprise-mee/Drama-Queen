@@ -288,7 +288,7 @@ var XJ = (function () {
     });
     [1, 2, 3].forEach(function (r) {
       GROUPS.forEach(function (g) {
-        res[g].div += Math.min(DIV_CAP, Math.floor((winsOn[r][g] || 0) / 2));
+        res[g].div += Math.min(DIV_CAP, Math.floor((winsOn[r][g] || 0) / 3));
       });
     });
 
