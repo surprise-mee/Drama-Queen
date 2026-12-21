@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>SEL猜心演究室｜玩家</title>
-<link rel="stylesheet" href="style.css?v=20261217b">
+<link rel="stylesheet" href="style.css?v=20261221a">
 <style>
   body { min-height: 100vh; }
   #app { max-width: 480px; margin: 0 auto; padding: 16px 14px 90px; }
@@ -87,8 +87,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="engine.js?v=20261217b"></script>
-<script src="shared.js?v=20261217b"></script>
+<script src="engine.js?v=20261221a"></script>
+<script src="shared.js?v=20261221a"></script>
 <script>
 var S = {
   token: deviceToken(),
@@ -130,7 +130,7 @@ function renderJoin(errMsg) {
     ['aud', '🙋', '觀眾', '跟組員一起看']
   ];
   app.innerHTML =
-    '<div class="hero"><img src="img/logo.png?v=20261217b" alt="SEL猜心演究室" class="hero-logo"><div class="sub">越早押對，賺越多！</div></div>' +
+    '<div class="hero"><img src="img/logo.png?v=20261221a" alt="SEL猜心演究室" class="hero-logo"><div class="sub">讀懂他人線索，做出更好的判斷</div></div>' +
     '<div class="card pop">' +
       '<label class="lbl">房號</label>' +
       '<input class="inp num" id="room" inputmode="numeric" maxlength="4" placeholder="4 位數字" value="' + esc(f.room) + '">' +
@@ -212,8 +212,10 @@ function topicBox(st) {
   if (!st.topic) return '';
   return '<div class="topic-box"><div class="muted" style="font-weight:900;font-size:13px">本局題目</div>' +
     '<div class="t">' + esc(st.topic.name) + '</div>' +
-    '<div class="scale"><div><b>1</b> 最淡定<br>' + esc(st.topic.low) + '</div>' +
-    '<div style="text-align:right"><b>10</b> 最浮誇<br>' + esc(st.topic.high) + '</div></div></div>';
+    (st.topic.scene ? '<div style="font-weight:700;font-size:15px;margin-top:6px">' + esc(st.topic.scene) + '</div>' : '') +
+    (st.topic.img ? '<img src="' + st.topic.img + '" alt="" style="width:100%;border:3px solid var(--line);border-radius:12px;margin-top:8px">' : '') +
+    '<div class="scale"><div><b>1</b> 最低<br>' + esc(st.topic.low) + '</div>' +
+    '<div style="text-align:right"><b>10</b> 最高<br>' + esc(st.topic.high) + '</div></div></div>';
 }
 function roundBox(r, prefix) {
   var R = ROUND_RULE[r]; if (!R) return '';
@@ -340,7 +342,8 @@ function renderTopicVote(st) {
     var t = st.topics[k], on = st.myTvote === k;
     return '<button class="btn vote-btn ' + (on ? 'on' : '') + '" data-tv="' + k + '" style="display:block;text-align:left;width:100%">' +
       '<b>' + (k ? '右 ▶ ' : '◀ 左 ') + esc(t.name) + '</b>' + (on ? '　✓ 已選' : '') +
-      '<div style="font-weight:600;font-size:14px;margin-top:4px">1：' + esc(t.low) + '　10：' + esc(t.high) + '</div></button>';
+      '<div style="font-weight:600;font-size:13px;margin-top:4px">' + esc(t.scene || '') + '</div>' +
+      (t.img ? '<img src="' + t.img + '" alt="" style="width:100%;border-radius:10px;margin-top:6px">' : '') + '</button>';
   }).join('');
   html += '<div class="hint" style="margin-top:10px">目前票數：左 ' + st.tvoteN[0] + '・右 ' + st.tvoteN[1] + '</div>';
   app.insertAdjacentHTML('beforeend', html);
@@ -354,7 +357,7 @@ function renderTopicVote(st) {
 
 /* ---------- 投票與結果 ---------- */
 function renderVote(st) {
-  var html = '<div class="stage-title">投票：最佳戲精 ' + ico('🏆', 34) + '</div><p class="muted" style="font-weight:700;margin:0 0 12px">誰演得最豁出去？不能投自己組。得獎的組加 ' + st.rules.VOTE_BONUS + ' 枚籌碼。可以改票。</p>';
+  var html = '<div class="stage-title">投票：最佳戲精 ' + ico('🏆', 34) + '</div><p class="muted" style="font-weight:700;margin:0 0 12px">誰演得最讓人讀懂？不能投自己組。得獎的組加 ' + st.rules.VOTE_BONUS + ' 枚籌碼。可以改票。</p>';
   html += GROUPS.map(function (g) {
     if (g === S.session.group) return '<button class="btn vote-btn" disabled style="opacity:.45"><span class="gbadge" style="background:' + GROUP_COLOR[g] + '">' + g + '</span>自己組不能投</button>';
     return '<button class="btn vote-btn ' + (st.myVote === g ? 'on' : '') + '" data-vote="' + g + '"><span class="gbadge" style="background:' + GROUP_COLOR[g] + '">' + g + '</span>' + esc(groupLabel(st, g)) + ' 的表演者' + (st.myVote === g ? '<span style="margin-left:auto">✓ 已投</span>' : '') + '</button>';
@@ -393,7 +396,7 @@ function render() {
   var st = S.st, role = S.session.role, ph = st.phase, r = st.round;
   bar.classList.add('hide');
   var roleName = role === 'bet' ? '下注手機' : role === 'perf' ? '表演者' : '觀眾';
-  app.innerHTML = '<div class="top"><img src="img/logo.png?v=20261217b" alt="SEL猜心演究室" style="height:50px"><div class="grow"></div>' +
+  app.innerHTML = '<div class="top"><img src="img/logo.png?v=20261221a" alt="SEL猜心演究室" style="height:50px"><div class="grow"></div>' +
     '<button class="btn white sm" id="leaveBtn">離開</button>' +
     '<div style="flex-basis:100%;display:flex;gap:6px"><span class="chip">房號 <b class="fred">' + st.code + '</b></span>' +
     '<span class="chip">' + (S.session.group ? S.session.group + ' 組・' : '') + roleName + '</span></div></div>';
@@ -449,7 +452,7 @@ function render() {
 }
 
 function levelWord(n) {
-  return n <= 2 ? '非常淡定' : n <= 4 ? '偏淡定' : n <= 6 ? '中等' : n <= 8 ? '偏浮誇' : '超級浮誇';
+  return n <= 2 ? '最低端' : n <= 4 ? '偏低' : n <= 6 ? '中等' : n <= 8 ? '偏高' : '最高端';
 }
 
 function renderPerformer(st) {

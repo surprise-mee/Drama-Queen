@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEL猜心演究室｜主持人</title>
-<link rel="stylesheet" href="style.css?v=20261217b">
-<script src="qrcode.min.js?v=20261217b"></script>
+<link rel="stylesheet" href="style.css?v=20261221a">
+<script src="qrcode.min.js?v=20261221a"></script>
 <style>
   body { min-height: 100vh; overflow-x: hidden; }
   header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; }
@@ -49,9 +49,11 @@
   .tpair .bigtopic.L { background: #FFD6E0; }
   .tpair .bigtopic.R { background: #CFE8FB; }
   .tpair .bigtopic .t { min-height: 2.6em; display: flex; align-items: center; justify-content: center; margin: 0; line-height: 1.3; }
-  .tpair .sc { font-weight: 800; font-size: 18px; line-height: 1.7; background: rgba(255,255,255,.7); border: 2.5px solid var(--line); border-radius: 14px; padding: 6px 16px; width: 100%; box-sizing: border-box; }
+  .tpair .sc { font-weight: 800; font-size: 15px; line-height: 1.4; background: rgba(255,255,255,.7); border: 2.5px solid var(--line); border-radius: 14px; padding: 6px 16px; width: 100%; box-sizing: border-box; }
   .tpair .side-l { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); background: var(--lemon); border: 3px solid var(--line); border-radius: 999px; padding: 2px 18px; font-weight: 900; font-size: 20px; }
-  .tpair .bigtopic .t { font-size: 32px; }
+  .tpair .bigtopic .t { font-size: 24px; min-height: 2.4em; }
+  .tpair .bigtopic { gap: 6px; padding: 24px 16px 12px; }
+  .tpair .bigtopic .vc { font-size: 22px; }
   .tpair .vc { font-family: 'Fredoka'; font-size: 40px; font-weight: 700; }
   .tpair .win { background: var(--mint); }
   .gbtns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
@@ -81,6 +83,12 @@
   .bigtopic.small { padding: 8px 16px; }
   .bigtopic.small .t { font-size: 28px; margin: 0 0 6px; }
   .bigtopic.small .scale { font-size: 15px; }
+  .bigtopic .scene { display: flex; gap: 16px; align-items: center; justify-content: center; margin: 8px 0 12px; text-align: left; }
+  .bigtopic:not(.small):not(.L):not(.R) .t { font-size: 28px; }
+  .bigtopic:not(.small):not(.L):not(.R) .scale b { display: inline; font-size: 22px; margin-right: 6px; }
+  .bigtopic .scene img { height: 112px; border: 3px solid var(--line); border-radius: 14px; }
+  .bigtopic .scene p { margin: 0; font-weight: 700; font-size: 16px; max-width: 560px; }
+  .bigtopic .scn { font-size: 14px !important; line-height: 1.35; margin: 6px 0; padding: 6px 10px; background: rgba(255,255,255,.7); border-radius: 10px; font-weight: 700; }
   .bigtopic.small .scale b { font-size: 20px; display: inline; margin-right: 4px; }
   .rulebig { display: flex; align-items: center; gap: 18px; background: var(--pink); border: 3px solid var(--line); border-radius: 20px; padding: 12px 20px; box-shadow: var(--shadow); }
   .rulebig .r1 { font-size: 30px; font-weight: 900; }
@@ -160,9 +168,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="engine.js?v=20261217b"></script>
-<script src="shared.js?v=20261217b"></script>
-<script src="sound.js?v=20261217b"></script>
+<script src="engine.js?v=20261221a"></script>
+<script src="shared.js?v=20261221a"></script>
+<script src="sound.js?v=20261221a"></script>
 <script>
 var H = {
   host: JSON.parse(store.get('xj_host') || 'null'),
@@ -185,21 +193,21 @@ var STEPS = [
 
 var INFO = {
   lobby: { k: '開場', t: '各位戲精，請掃碼入座 🎪', pts: ['每組：1 位表演者・1 支下注手機・其他人當觀眾', '下注手機請設 4 位數密碼，間諜退散'], next: '大家都到齊了 →' },
-  topic: { k: '選題', t: '下注手機投票：今天演哪一題？', pts: ['左邊還是右邊？多數決', '表演者請偷看數字：1 最淡定、10 最浮誇（請保密 🤫）'], next: '開始第一輪表演 →', timer: 20, tl: '選題時間' },
-  perform1: { k: '第一輪', t: '第一輪：默劇 🤐', pts: ['只能用動作和表情，不能出聲', '每人 10 秒・請睜大眼睛，眨眼就錯過了'], mult: 3, next: '表演結束，開放下注 →', timer: 10, tl: '每位表演者' },
+  topic: { k: '選題', t: '下注手機投票：今天演哪一題？', pts: ['左邊還是右邊？多數決', '表演者請偷看數字，請保密 🤫'], next: '開始第一輪表演 →', timer: 20, tl: '選題時間' },
+  perform1: { k: '第一輪', t: '第一輪：一句話 ☝️', pts: ['可搭配表情與肢體，但只能說一句話', '每人 10 秒・請睜大眼睛，眨眼就錯過了'], mult: 3, next: '表演結束，開放下注 →', timer: 10, tl: '每位表演者' },
   bet1: { k: '第一輪', t: '下注時間', pts: ['敢現在押，你就是賭神', '每輪至少 2 枚・同一個答案最多 5 枚'], mult: 3, next: '鎖定下注，進入第二輪 →', timer: 60, tl: '討論與下注' },
-  perform2: { k: '第二輪', t: '第二輪：加狀聲詞 💥', pts: ['可以「哇！」「咻～」「嘿嘿嘿」，但不能說句子', '每人 10 秒'], mult: 2, next: '表演結束，開放下注 →', timer: 10, tl: '每位表演者' },
+  perform2: { k: '第二輪', t: '第二輪：補充一句話 ➕', pts: ['可再補充一句話，提供更多判斷線索', '每人 10 秒'], mult: 2, next: '表演結束，開放下注 →', timer: 10, tl: '每位表演者' },
   bet2: { k: '第二輪', t: '下注時間', pts: ['3 組以上押同一個答案，倍率降一級', '想清楚再押，押了不能收回喔'], mult: 2, next: '鎖定下注，進入第三輪 →', timer: 60, tl: '討論與下注' },
-  perform3: { k: '第三輪', t: '第三輪：開口說話 🗣️', pts: ['可以說話，盡情發揮', '每人 20 秒・請把羞恥心寄放在門口，謝謝'], mult: 1, next: '表演結束，最後下注 →', timer: 20, tl: '每位表演者' },
+  perform3: { k: '第三輪', t: '第三輪：自由演繹 🎭', pts: ['不受句數限制，完整演繹情境', '每人 20 秒・請把心思放在情境，讓大家讀懂你'], mult: 1, next: '表演結束，最後下注 →', timer: 20, tl: '每位表演者' },
   bet3: { k: '第三輪', t: '最後下注', pts: ['沒押出去的籌碼也算分', '最後機會，祝各位好運 🍀'], mult: 1, next: '鎖定下注，攤牌！ →', timer: 60, tl: '討論與下注' },
   reveal: { k: '攤牌', t: '真相大白！', pts: ['揭曉答案！從最小的開始，一張一張翻 🥁'], next: '開始投票 →' },
-  vote: { k: '投票', t: '最佳戲精 投票 🏆', pts: ['投給演得最豁出去的人（不能投自己組）', '得獎的組 +5 枚籌碼'], next: '投票結束，結算！ →', timer: 30, tl: '投票時間' },
+  vote: { k: '投票', t: '最佳戲精 投票 🏆', pts: ['投給演得最讓人讀懂的人（不能投自己組）', '得獎的組 +5 枚籌碼'], next: '投票結束，結算！ →', timer: 30, tl: '投票時間' },
   result: { k: '結算', t: '感謝各位戲精的演出 👏', pts: ['點下面的組別，看他們怎麼押'], next: '' }
 };
 
 /* ---------- 開始畫面 ---------- */
 function renderStart() {
-  root.innerHTML = '<div class="card start pop"><img src="img/logo.png?v=20261217b" alt="SEL猜心演究室" class="wobble" style="width:440px;max-width:80%;display:block;margin:0 auto">' +
+  root.innerHTML = '<div class="card start pop"><img src="img/logo.png?v=20261221a" alt="SEL猜心演究室" class="wobble" style="width:440px;max-width:80%;display:block;margin:0 auto">' +
     '<p class="muted" style="font-weight:700;font-size:18px">主持人控制台・建議用電腦開啟並投影</p><div style="height:16px"></div>' +
     '<div class="row" style="justify-content:center">' +
     '<button class="btn coral big" id="newRoom">開新房間</button>' +
@@ -269,7 +277,7 @@ function render() {
   var joinUrl = base + CONFIG.PLAYER_PAGE + '?room=' + st.code;
 
   root.innerHTML =
-    '<header><img src="img/logo.png?v=20261217b" alt="SEL猜心演究室" style="height:64px">' +
+    '<header><img src="img/logo.png?v=20261221a" alt="SEL猜心演究室" style="height:64px">' +
     '<span class="chip room">房號 <b>' + st.code + '</b></span><div class="grow"></div>' +
     '<button class="btn white sm" id="rulesBtn">📖 遊戲規則</button>' +
     '<button class="btn ' + (Snd.isBgmOn() ? 'mint' : 'white') + ' sm" id="bgmBtn">' + (Snd.isBgmOn() ? '🎵 音樂開' : '🔇 音樂關') + '</button>' +
@@ -360,8 +368,9 @@ function topicCard(st, small) {
   if (!st.topic) return '';
   return '<div class="bigtopic ' + (small ? 'small' : '') + '"><div class="muted" style="font-weight:900">本局題目</div>' +
     '<div class="t">' + esc(st.topic.name) + '</div>' +
-    '<div class="scale"><div style="text-align:right"><b>1</b>最淡定<br>' + esc(st.topic.low) + '</div><div class="bar"></div>' +
-    '<div style="text-align:left"><b>10</b>最浮誇<br>' + esc(st.topic.high) + '</div></div></div>';
+    (small ? '<div class="scn" style="margin:4px 0;font-size:16px !important">' + esc(st.topic.scene || '') + '</div>' : '<div class="scene">' + (st.topic.img ? '<img src="' + st.topic.img + '" alt="">' : '') + '<p>' + esc(st.topic.scene || '') + '</p></div>') +
+    '<div class="scale"><div style="text-align:right"><b>1</b>最低<br>' + esc(st.topic.low) + '</div><div class="bar"></div>' +
+    '<div style="text-align:left"><b>10</b>最高<br>' + esc(st.topic.high) + '</div></div></div>';
 }
 
 function podium(st) {
@@ -430,7 +439,8 @@ function renderPhaseBody() {
       html = '<div class="tpair">' + [0, 1].map(function (k) {
         var t = st.topics[k];
         return '<div class="bigtopic ' + (k ? 'R' : 'L') + '"><span class="side-l">' + (k ? '右 ▶' : '◀ 左') + '</span><div class="t">' + esc(t.name) + '</div>' +
-          '<div class="sc">1 最淡定：' + esc(t.low) + '<br>10 最浮誇：' + esc(t.high) + '</div>' +
+          '<div class="sc scn">' + esc(t.scene || '') + '</div>' +
+          '<div class="sc">1 最低：' + esc(t.low) + '<br>10 最高：' + esc(t.high) + '</div>' +
           '<div class="vc">' + st.tvoteN[k] + ' 票</div></div>';
       }).join('') + '</div>' +
         '<p class="center" style="font-weight:900;font-size:18px;margin-top:14px">已投票：' + (st.tvoted.length ? st.tvoted.sort().join('、') + ' 組' : '還沒有') + '（' + st.tvoted.length + '／5）</p>' +
@@ -645,9 +655,9 @@ function showRules() {
   var m = document.getElementById('modal');
   m.innerHTML = '<div class="modal" id="mbg"><div class="card pop">' +
     '<div class="row"><h2>📖 SEL猜心演究室・遊戲規則</h2><div class="grow"></div><button class="btn white sm" id="mclose">關閉</button></div>' +
-    '<h3>一句話</h3><p>五組各派一人上台，用三輪越來越完整的表演演出祕密數字；台下各組討論後押籌碼，猜每位表演者的大小順序。<b>越早押對，倍率越高</b>。</p>' +
-    '<h3>準備</h3><ul><li>每組 1 位表演者＋1 支下注手機（設 4 位數組別密碼），其他組員選「觀眾」輸入密碼，即時看自己組的下注單一起討論。</li><li>每組開局 20 枚籌碼。</li><li>各組下注手機投票，從左右兩個題目選一個。</li><li>系統從 1～10 抽 5 張不重複的數字，只有表演者自己看得到。1 最淡定、10 最浮誇。</li><li>表演順序固定 A→B→C→D→E。</li></ul>' +
-    '<h3>三輪表演</h3><table><tr><th>輪次</th><th>可以用</th><th>押對拿回</th></tr><tr><td>第一輪・10 秒</td><td>默劇（不能出聲）</td><td>×3</td></tr><tr><td>第二輪・10 秒</td><td>＋狀聲詞</td><td>×2</td></tr><tr><td>第三輪・20 秒</td><td>開口說話，盡情發揮</td><td>×1</td></tr></table>' +
+    '<h3>一句話</h3><p>五組各派一人上台，用三輪越來越完整的演出，演出職場情境中祕密數字對應的程度；台下各組討論後押籌碼，猜每位表演者的大小順序。<b>越早押對，倍率越高</b>。</p>' +
+    '<h3>準備</h3><ul><li>每組 1 位表演者＋1 支下注手機（設 4 位數組別密碼），其他組員選「觀眾」輸入密碼，即時看自己組的下注單一起討論。</li><li>每組開局 20 枚籌碼。</li><li>各組下注手機投票，從左右兩個題目選一個。</li><li>系統從 1～10 抽 5 張不重複的數字，只有表演者自己看得到。1＝最低的參考回覆，10＝最高的參考回覆。</li><li>表演順序固定 A→B→C→D→E。</li></ul>' +
+    '<h3>三輪表演</h3><table><tr><th>輪次</th><th>可以用</th><th>押對拿回</th></tr><tr><td>第一輪・10 秒</td><td>表情肢體＋一句話</td><td>×3</td></tr><tr><td>第二輪・10 秒</td><td>再補充一句話</td><td>×2</td></tr><tr><td>第三輪・20 秒</td><td>自由演繹，不限句數</td><td>×1</td></tr></table>' +
     '<h3>下注</h3><ul><li>格式：「某組的表演者排第幾」（1＝最小，5＝最大）。</li><li>每輪至少押 2 枚；沒送出會被沒收 2 枚盲注。</li><li>同一個答案每輪最多押 5 枚；不能押自己組。</li><li>押出去不能收回。</li><li><b>撞注降倍</b>：同一輪 3 組以上押同一個答案，該答案倍率降一級（×3→×2、×2→×1）。</li></ul>' +
     '<h3>得分</h3><ul><li>押對拿回「籌碼 × 倍率」，押錯沒收；沒押出去的籌碼保留。</li><li><b>表演分紅</b>：別組押對你們家表演者贏多少，你們組分三分之一（無條件捨去，每輪最多 10 枚）。</li><li><b>最佳戲精</b>：全班投票，得獎組加 5 枚。</li><li>籌碼最多的組獲勝！</li></ul>' +
     '</div></div>';
