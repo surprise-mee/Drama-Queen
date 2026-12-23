@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEL猜心演究室｜主持人</title>
-<link rel="stylesheet" href="style.css?v=20261224a">
-<script src="qrcode.min.js?v=20261224a"></script>
+<link rel="stylesheet" href="style.css?v=20261224b">
+<script src="qrcode.min.js?v=20261224b"></script>
 <style>
   body { min-height: 100vh; overflow-x: hidden; }
   header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; }
@@ -80,8 +80,13 @@
   .bigtopic .scale { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; font-weight: 700; font-size: 18px; }
   .bigtopic .scale .bar { height: 14px; width: 220px; border-radius: 999px; border: 3px solid var(--line); background: linear-gradient(90deg, var(--mint), var(--lemon), var(--coral)); }
   .bigtopic .scale b { font-family: 'Fredoka'; font-size: 30px; display: block; }
+  .tips.compact { padding-top: 8px; padding-bottom: 8px; margin-bottom: 8px; }
+  .tips.compact .hl { font-size: 30px; }
+  .tips.compact li { font-size: 17px; }
   .bigtopic.small { padding: 8px 16px; }
-  .bigtopic.small .t { font-size: 28px; margin: 0 0 6px; }
+  .bigtopic.small .t { font-size: 24px; margin: 0 0 4px; }
+  .bigtopic.small .scale .bar { width: 90px; }
+  .bigtopic.small .scale { gap: 10px; }
   .bigtopic.small .scale { font-size: 15px; }
   .bigtopic .scene { display: flex; gap: 16px; align-items: center; justify-content: center; margin: 8px 0 12px; text-align: left; }
   .bigtopic:not(.small):not(.L):not(.R) .t { font-size: 28px; }
@@ -168,9 +173,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="engine.js?v=20261224a"></script>
-<script src="shared.js?v=20261224a"></script>
-<script src="sound.js?v=20261224a"></script>
+<script src="engine.js?v=20261224b"></script>
+<script src="shared.js?v=20261224b"></script>
+<script src="sound.js?v=20261224b"></script>
 <script>
 var H = {
   host: JSON.parse(store.get('xj_host') || 'null'),
@@ -193,7 +198,7 @@ var STEPS = [
 
 var INFO = {
   lobby: { k: '開場', t: '各位戲精，請掃碼入座 🎪', pts: ['每組：1 位表演者・1 支下注手機・其他人當觀眾', '下注手機請設 4 位數密碼，間諜退散'], next: '大家都到齊了 →' },
-  topic: { k: '選題', t: '下注手機投票：今天演哪一題？', pts: ['左邊還是右邊？多數決', '表演者請偷看數字，請保密 🤫'], next: '開始第一輪表演 →', timer: 20, tl: '選題時間' },
+  topic: { k: '選題', t: '下注手機投票：今天演哪一題？', pts: ['左邊還是右邊？多數決（表演者請偷看數字，保密 🤫）'], next: '開始第一輪表演 →', timer: 20, tl: '選題時間' },
   perform1: { k: '第一輪', t: '第一輪：一句話 ☝️', pts: ['可搭配表情與肢體，但只能說一句話', '每人 10 秒・請睜大眼睛，眨眼就錯過了'], mult: 3, next: '表演結束，開放下注 →', timer: 10, tl: '每位表演者' },
   bet1: { k: '第一輪', t: '下注時間', pts: ['敢現在押，你就是賭神', '每輪至少 2 枚・同一個答案最多 5 枚'], mult: 3, next: '鎖定下注，進入第二輪 →', timer: 60, tl: '討論與下注' },
   perform2: { k: '第二輪', t: '第二輪：補充一句話 ➕', pts: ['可再補充一句話，提供更多判斷線索', '每人 10 秒'], mult: 2, next: '表演結束，開放下注 →', timer: 10, tl: '每位表演者' },
@@ -207,7 +212,7 @@ var INFO = {
 
 /* ---------- 開始畫面 ---------- */
 function renderStart() {
-  root.innerHTML = '<div class="card start pop"><img src="img/logo.png?v=20261224a" alt="SEL猜心演究室" class="wobble" style="width:440px;max-width:80%;display:block;margin:0 auto">' +
+  root.innerHTML = '<div class="card start pop"><img src="img/logo.png?v=20261224b" alt="SEL猜心演究室" class="wobble" style="width:440px;max-width:80%;display:block;margin:0 auto">' +
     '<p class="muted" style="font-weight:700;font-size:18px">主持人控制台・建議用電腦開啟並投影</p><div style="height:16px"></div>' +
     '<div class="row" style="justify-content:center">' +
     '<button class="btn coral big" id="newRoom">開新房間</button>' +
@@ -277,7 +282,7 @@ function render() {
   var joinUrl = base + CONFIG.PLAYER_PAGE + '?room=' + st.code;
 
   root.innerHTML =
-    '<header><img src="img/logo.png?v=20261224a" alt="SEL猜心演究室" style="height:64px">' +
+    '<header><img src="img/logo.png?v=20261224b" alt="SEL猜心演究室" style="height:64px">' +
     '<span class="chip room">房號 <b>' + st.code + '</b></span><div class="grow"></div>' +
     '<button class="btn white sm" id="rulesBtn">📖 遊戲規則</button>' +
     '<button class="btn ' + (Snd.isBgmOn() ? 'mint' : 'white') + ' sm" id="bgmBtn">' + (Snd.isBgmOn() ? '🎵 音樂開' : '🔇 音樂關') + '</button>' +
@@ -296,7 +301,7 @@ function render() {
             '<div class="hl">' + info.t + '</div>' +
             '<ul>' + info.pts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
             '<div class="qrbig">手機掃我加入<div id="qr2"></div><div style="font-size:15px;margin-top:4px">房號 <span class="fred" style="font-size:22px">' + st.code + '</span></div></div></div></div>'
-          : '<div class="tips"><div class="hl">' + info.t + (info.mult ? '<span class="mx">押對 ×' + info.mult + '</span>' : '') + '</div>' +
+          : '<div class="tips' + (ph === 'topic' ? ' compact' : '') + '"><div class="hl">' + info.t + (info.mult ? '<span class="mx">押對 ×' + info.mult + '</span>' : '') + '</div>' +
             '<ul>' + info.pts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>') +
         '<div id="phaseBody"></div>' +
         '<div class="controls"><button class="btn white" id="backBtn" ' + (idx === 0 ? 'disabled' : '') + '>← 上一步</button><div class="grow"></div>' +
@@ -368,7 +373,7 @@ function topicCard(st, small) {
   if (!st.topic) return '';
   return '<div class="bigtopic ' + (small ? 'small' : '') + '"><div class="muted" style="font-weight:900">本局題目</div>' +
     '<div class="t">' + esc(st.topic.name) + '</div>' +
-    (small ? '<div class="scn" style="margin:4px 0;font-size:16px !important">' + esc(st.topic.scene || '') + '</div>' : '<div class="scene">' + (st.topic.img ? '<img src="' + st.topic.img + '" alt="">' : '') + '<p>' + esc(st.topic.scene || '') + '</p></div>') +
+    (small ? '<div style="display:flex;gap:12px;align-items:center;margin:4px 0">' + (st.topic.img ? '<img src="' + st.topic.img + '" alt="" style="height:62px;border:3px solid var(--line);border-radius:12px;flex:none">' : '') + '<div class="scn" style="margin:0;font-size:16px !important;text-align:left">' + esc(st.topic.scene || '') + '</div></div>' : '<div class="scene">' + (st.topic.img ? '<img src="' + st.topic.img + '" alt="">' : '') + '<p>' + esc(st.topic.scene || '') + '</p></div>') +
     '<div class="scale"><div style="text-align:right"><b>1</b>最低<br>' + esc(st.topic.low) + '</div><div class="bar"></div>' +
     '<div style="text-align:left"><b>10</b>最高<br>' + esc(st.topic.high) + '</div></div></div>';
 }
@@ -439,6 +444,7 @@ function renderPhaseBody() {
       html = '<div class="tpair">' + [0, 1].map(function (k) {
         var t = st.topics[k];
         return '<div class="bigtopic ' + (k ? 'R' : 'L') + '"><span class="side-l">' + (k ? '右 ▶' : '◀ 左') + '</span><div class="t">' + esc(t.name) + '</div>' +
+          (t.img ? '<img src="' + t.img + '" alt="" style="width:100%;height:100px;object-fit:cover;object-position:50% 30%;border:3px solid var(--line);border-radius:12px">' : '') +
           '<div class="sc scn">' + esc(t.scene || '') + '</div>' +
           '<div class="sc">1 最低：' + esc(t.low) + '<br>10 最高：' + esc(t.high) + '</div>' +
           '<div class="vc">' + st.tvoteN[k] + ' 票</div></div>';
