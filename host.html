@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEL猜心演究室｜主持人</title>
-<link rel="stylesheet" href="style.css?v=20261224b">
-<script src="qrcode.min.js?v=20261224b"></script>
+<link rel="stylesheet" href="style.css?v=20261224c">
+<script src="qrcode.min.js?v=20261224c"></script>
 <style>
   body { min-height: 100vh; overflow-x: hidden; }
   header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; }
@@ -173,9 +173,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="engine.js?v=20261224b"></script>
-<script src="shared.js?v=20261224b"></script>
-<script src="sound.js?v=20261224b"></script>
+<script src="engine.js?v=20261224c"></script>
+<script src="shared.js?v=20261224c"></script>
+<script src="sound.js?v=20261224c"></script>
 <script>
 var H = {
   host: JSON.parse(store.get('xj_host') || 'null'),
@@ -212,7 +212,7 @@ var INFO = {
 
 /* ---------- 開始畫面 ---------- */
 function renderStart() {
-  root.innerHTML = '<div class="card start pop"><img src="img/logo.png?v=20261224b" alt="SEL猜心演究室" class="wobble" style="width:440px;max-width:80%;display:block;margin:0 auto">' +
+  root.innerHTML = '<div class="card start pop"><img src="img/logo.png?v=20261224c" alt="SEL猜心演究室" class="wobble" style="width:440px;max-width:80%;display:block;margin:0 auto">' +
     '<p class="muted" style="font-weight:700;font-size:18px">主持人控制台・建議用電腦開啟並投影</p><div style="height:16px"></div>' +
     '<div class="row" style="justify-content:center">' +
     '<button class="btn coral big" id="newRoom">開新房間</button>' +
@@ -282,7 +282,7 @@ function render() {
   var joinUrl = base + CONFIG.PLAYER_PAGE + '?room=' + st.code;
 
   root.innerHTML =
-    '<header><img src="img/logo.png?v=20261224b" alt="SEL猜心演究室" style="height:64px">' +
+    '<header><img src="img/logo.png?v=20261224c" alt="SEL猜心演究室" style="height:64px">' +
     '<span class="chip room">房號 <b>' + st.code + '</b></span><div class="grow"></div>' +
     '<button class="btn white sm" id="rulesBtn">📖 遊戲規則</button>' +
     '<button class="btn ' + (Snd.isBgmOn() ? 'mint' : 'white') + ' sm" id="bgmBtn">' + (Snd.isBgmOn() ? '🎵 音樂開' : '🔇 音樂關') + '</button>' +
@@ -373,9 +373,9 @@ function topicCard(st, small) {
   if (!st.topic) return '';
   return '<div class="bigtopic ' + (small ? 'small' : '') + '"><div class="muted" style="font-weight:900">本局題目</div>' +
     '<div class="t">' + esc(st.topic.name) + '</div>' +
-    (small ? '<div style="display:flex;gap:12px;align-items:center;margin:4px 0">' + (st.topic.img ? '<img src="' + st.topic.img + '" alt="" style="height:62px;border:3px solid var(--line);border-radius:12px;flex:none">' : '') + '<div class="scn" style="margin:0;font-size:16px !important;text-align:left">' + esc(st.topic.scene || '') + '</div></div>' : '<div class="scene">' + (st.topic.img ? '<img src="' + st.topic.img + '" alt="">' : '') + '<p>' + esc(st.topic.scene || '') + '</p></div>') +
-    '<div class="scale"><div style="text-align:right"><b>1</b>最低<br>' + esc(st.topic.low) + '</div><div class="bar"></div>' +
-    '<div style="text-align:left"><b>10</b>最高<br>' + esc(st.topic.high) + '</div></div></div>';
+    (st.topic.img ? '<div style="margin:4px 0"><img src="' + st.topic.img + '" alt="" style="height:' + (small ? 100 : 110) + 'px;border:3px solid var(--line);border-radius:14px"></div>' : '') +
+    '<div class="scale"><div style="text-align:right"><b>1</b>最低<br>' + esc(st.topic.lowS || st.topic.low) + '</div><div class="bar"></div>' +
+    '<div style="text-align:left"><b>10</b>最高<br>' + esc(st.topic.highS || st.topic.high) + '</div></div></div>';
 }
 
 function podium(st) {
@@ -444,9 +444,8 @@ function renderPhaseBody() {
       html = '<div class="tpair">' + [0, 1].map(function (k) {
         var t = st.topics[k];
         return '<div class="bigtopic ' + (k ? 'R' : 'L') + '"><span class="side-l">' + (k ? '右 ▶' : '◀ 左') + '</span><div class="t">' + esc(t.name) + '</div>' +
-          (t.img ? '<img src="' + t.img + '" alt="" style="width:100%;height:100px;object-fit:cover;object-position:50% 30%;border:3px solid var(--line);border-radius:12px">' : '') +
-          '<div class="sc scn">' + esc(t.scene || '') + '</div>' +
-          '<div class="sc">1 最低：' + esc(t.low) + '<br>10 最高：' + esc(t.high) + '</div>' +
+          (t.img ? '<img src="' + t.img + '" alt="" style="width:100%;height:190px;object-fit:cover;object-position:50% 30%;border:3px solid var(--line);border-radius:12px">' : '') +
+          '<div class="sc" style="font-size:20px">1 最低：' + esc(t.lowS || t.low) + '<br>10 最高：' + esc(t.highS || t.high) + '</div>' +
           '<div class="vc">' + st.tvoteN[k] + ' 票</div></div>';
       }).join('') + '</div>' +
         '<p class="center" style="font-weight:900;font-size:18px;margin-top:14px">已投票：' + (st.tvoted.length ? st.tvoted.sort().join('、') + ' 組' : '還沒有') + '（' + st.tvoted.length + '／5）</p>' +
