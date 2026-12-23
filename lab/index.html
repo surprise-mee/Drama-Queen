@@ -42,7 +42,7 @@
     <div class="hostwrap" id="hostwrap"><iframe id="hostFrame" src="../host.html?mock=1" title="主持人畫面"></iframe></div>
   </div>
   <div>
-    <div class="label">📱 模擬手機（已幫你選好組別和身分）</div>
+    <div class="label">📱 模擬手機（已幫你選好組別、身分，並自動登入）</div>
     <div class="tabs" id="tabs"></div>
     <div class="phonebox" id="phonebox"><div class="phone" id="phone"></div></div>
   </div>
@@ -56,7 +56,7 @@ G.forEach(function (g) { KINDS.forEach(function (k, j) { PH.push({ g: g, role: k
 var N = PH.length, current = 0, lastRoom = null;
 var tabs = document.getElementById('tabs'), phone = document.getElementById('phone');
 
-function phoneSrc(i, room) { var x = PH[i]; return '../index.html?mock=1&dev=' + x.dev + '&role=' + x.role + '&group=' + x.g + (room ? '&room=' + room : ''); }
+function phoneSrc(i, room) { var x = PH[i]; return '../index.html?mock=1&dev=' + x.dev + '&role=' + x.role + '&group=' + x.g + (room ? '&room=' + room + '&pin=1234&auto=' + (300 + i * 150) : ''); }
 
 for (var i = 0; i < N; i++) {
   if (i % 4 === 0) {
