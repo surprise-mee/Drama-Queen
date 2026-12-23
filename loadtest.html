@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>壓力測試｜SEL猜心演究室</title>
+<style>body{font-family:system-ui,"Noto Sans TC",sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#333}
+button{font-size:18px;padding:10px 20px;border-radius:12px;border:3px solid #333;background:#ffd34d;cursor:pointer;margin:4px}
+pre{background:#fff8e1;border:2px solid #333;border-radius:12px;padding:12px;white-space:pre-wrap;font-size:15px;line-height:1.6}</style></head>
+<body>
+<h2>🧪 50 人壓力測試</h2>
+<p>會用真的資料庫、開測試房間 <b>0042</b>（不會動到正式房間），模擬 50 人加入、選題、三輪下注、投票。走的是遊戲實際的程式。</p>
+<button id="g1">測試 A：50 人 5 秒內陸續加入</button>
+<button id="g2">測試 B：最壞情況（50 人同一秒）</button>
+<pre id="out">按上面按鈕開始…</pre>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="engine.js"></script>
+<script src="shared.js"></script>
+<script>
+var out = document.getElementById('out'), CODE = '0042', G = ['A','B','C','D','E'];
+function log(s) { out.textContent += '\n' + s; }
+var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+var lat, fails;
+function call(action, params, label) {
+  var t0 = Date.now();
+  return api(action, Object.assign({ code: CODE }, params)).then(function (r) { lat[label].push({ ms: Date.now() - t0 }); return r; },
+    function (e) { lat[label].push({ ms: Date.now() - t0, fail: 1 }); fails.push(label + '：' + e.message); });
+}
+function q(a, p) { a = a.slice().sort(function (x, y) { return x - y; }); return a[Math.min(a.length - 1, Math.floor(a.length * p))]; }
+async function run(spread) {
+  out.textContent = '測試中，請稍候（約 30–60 秒）…';
+  lat = { 加入: [], 房主操作: [], 選題: [], 草稿: [], 送出下注: [], 投票: [] }; fails = [];
+  var made = null;
+  XJ.handle({ action: 'create' }, { get: function () { return null; }, set: function (c, s) { made = s; } });
+  made.code = CODE;
+  var ref = IS_MOCK ? null : fbRef(CODE);
+  if (IS_MOCK) mockStore.set(CODE, made); else await ref.set({ s: JSON.stringify(made), t: Date.now() });
+  var hk = made.hostKey, snaps = 0;
+  var unsub = [];
+  if (!IS_MOCK) for (var i = 0; i < 50; i++) unsub.push(ref.onSnapshot(function () { snaps++; }));
+  await sleep(2000);
+  var P = [];
+  G.forEach(function (g) { P.push({ g: g, role: 'bet', t: 'tb' + g }); P.push({ g: g, role: 'perf', t: 'tp' + g }); for (var k = 0; k < 8; k++) P.push({ g: g, role: 'aud', t: 'ta' + g + k }); });
+  var T0 = Date.now();
+  await Promise.all(P.filter(function (p) { return p.role !== 'aud'; }).map(async function (p) { await sleep(Math.random() * spread / 3); return call('join', { group: p.g, role: p.role, token: p.t, pin: '1234', name: p.g }, '加入'); }));
+  await Promise.all(P.filter(function (p) { return p.role === 'aud'; }).map(async function (p) { await sleep(Math.random() * spread); return call('join', { group: p.g, role: 'aud', token: p.t, pin: '1234' }, '加入'); }));
+  var host = function (op) { return call('host', { hostKey: hk, op: op }, '房主操作'); };
+  await host('next');
+  await Promise.all(G.map(function (g) { return call('tvote', { group: g, token: 'tb' + g, choice: 0 }, '選題'); }));
+  await host('deal');
+  for (var r = 1; r <= 3; r++) {
+    await host('next'); await host('next');
+    await Promise.all(G.map(async function (g) { for (var k = 0; k < 3; k++) { await call('draft', { group: g, token: 'tb' + g, bets: JSON.stringify([{ t: G.find(function (x) { return x !== g; }), pos: 1 + k, c: 1 }]) }, '草稿'); await sleep(200); } }));
+    await Promise.all(G.map(function (g) { return call('bet', { group: g, token: 'tb' + g, bets: JSON.stringify([{ t: G.find(function (x) { return x !== g; }), pos: 2, c: 3 }]) }, '送出下注'); }));
+  }
+  for (var n = 0; n < 6; n++) { var s = await call('state', {}, '房主操作'); if (s && s.state.phase === 'vote') break; await host('next'); }
+  var T2 = Date.now();
+  await Promise.all(P.map(function (p) { return call('vote', { token: p.t, target: G.find(function (x) { return x !== p.g; }) }, '投票'); }));
+  var voteMs = Date.now() - T2;
+  await sleep(2000);
+  var fin = await call('state', {}, '房主操作');
+  unsub.forEach(function (u) { u(); });
+  var rep = ['完成｜模式：' + (IS_MOCK ? '本機模擬（沒連資料庫）' : '真實資料庫') + '｜加入分散時間 ' + (spread / 1000) + ' 秒'];
+  Object.keys(lat).forEach(function (k) {
+    var a = lat[k], ms = a.map(function (x) { return x.ms; }), f = a.filter(function (x) { return x.fail; }).length;
+    if (a.length) rep.push(k + '：' + a.length + ' 次，失敗 ' + f + '，中位 ' + q(ms, .5) + 'ms，p90 ' + q(ms, .9) + 'ms，最慢 ' + Math.max.apply(null, ms) + 'ms');
+  });
+  rep.push('50 人同時投票全部完成：' + voteMs + 'ms');
+  var ok = 0; Object.keys(lat).forEach(function (k) { lat[k].forEach(function (x) { if (!x.fail) ok++; }); });
+  rep.push('總共 ' + (ok + fails.length) + ' 次操作，成功 ' + ok + ' 次；最後階段：' + (fin && fin.state ? fin.state.phase : '讀不到'));
+  if (!IS_MOCK) rep.push('每支手機收到更新 ' + (snaps / 50).toFixed(1) + ' 次');
+  rep.push(fails.length ? '失敗明細（前 8 筆）：\n' + fails.slice(0, 8).join('\n') : '沒有任何失敗 ✅');
+  out.textContent = rep.join('\n');
+  window.__report = out.textContent;
+}
+document.getElementById('g1').onclick = function () { run(5000); };
+document.getElementById('g2').onclick = function () { run(50); };
+</script></body></html>
